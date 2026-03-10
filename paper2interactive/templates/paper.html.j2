@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ paper.title }}</title>
+  <style>
+    :root { --bg:#0b1020; --card:#121a33; --text:#e8ecff; --muted:#9fb0e5; --accent:#7ab7ff; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+    .layout{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    nav{padding:20px;border-right:1px solid #233153;background:#0d1530;position:sticky;top:0;height:100vh;overflow:auto}
+    main{padding:28px;max-width:1000px}
+    h1{margin-top:0;font-size:1.7rem}
+    h2{margin-top:2rem;border-bottom:1px solid #26365f;padding-bottom:8px}
+    .abstract,.card{background:var(--card);border:1px solid #25345a;border-radius:14px;padding:16px;margin:14px 0}
+    .muted{color:var(--muted)}
+    a{color:var(--accent);text-decoration:none}
+    li{margin:8px 0}
+    .ask{position:fixed;right:18px;bottom:18px;background:#111a35;border:1px solid #2b3d66;border-radius:12px;padding:12px;max-width:360px;width:calc(100% - 36px)}
+    .ask input{width:100%;padding:10px;border-radius:8px;border:1px solid #33456e;background:#0a1228;color:#fff}
+    .ask .out{margin-top:10px;font-size:.92rem;color:#c8d4ff;max-height:200px;overflow:auto}
+    code{background:#101c3b;padding:2px 6px;border-radius:6px}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <nav>
+    <h3>Sections</h3>
+    <ol>
+      {% for s in paper.sections %}
+      <li><a href="#{{ s.id }}">{{ s.heading }}</a></li>
+      {% endfor %}
+    </ol>
+    <h3>References</h3>
+    <ol>
+      {% for r in paper.references %}
+      <li class="muted">{{ r }}</li>
+      {% endfor %}
+      {% if not paper.references %}
+      <li class="muted">No references parsed yet.</li>
+      {% endif %}
+    </ol>
+  </nav>
+  <main>
+    <h1>{{ paper.title }}</h1>
+
+    <section class="abstract">
+      <h3>Abstract</h3>
+      <p class="muted">{{ paper.abstract or "Abstract not detected." }}</p>
+    </section>
+
+    {% for s in paper.sections %}
+    <section id="{{ s.id }}" class="card">
+      <h2>{{ s.heading }}</h2>
+      <p><strong>Summary:</strong> {{ s.summary }}</p>
+      {% if s.key_points %}
+      <ul>
+        {% for kp in s.key_points %}
+        <li>{{ kp }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <details>
+        <summary>Show source text excerpt</summary>
+        <pre style="white-space:pre-wrap;line-height:1.4">{{ s.body }}</pre>
+      </details>
+    </section>
+    {% endfor %}
+  </main>
+</div>
+
+<div class="ask">
+  <div class="muted" style="margin-bottom:8px">Ask this paper (local keyword mode in MVP)</div>
+  <input id="q" placeholder="e.g. What is the main contribution?" />
+  <div id="out" class="out"></div>
+</div>
+
+<script>
+const sections = {{ paper.sections | tojson }};
+const q = document.getElementById('q');
+const out = document.getElementById('out');
+q.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const query = q.value.trim().toLowerCase();
+  if (!query) return;
+  const scored = sections.map(s => {
+    const hay = `${s.heading} ${s.summary} ${s.body}`.toLowerCase();
+    let score = 0;
+    query.split(/\s+/).forEach(tok => { if (hay.includes(tok)) score += 1; });
+    return { s, score };
+  }).sort((a,b) => b.score - a.score);
+  const top = scored.slice(0,3).filter(x => x.score > 0);
+  out.innerHTML = top.length
+    ? top.map(x => `<div style="margin-bottom:8px"><a href="#${x.s.id}"><strong>${x.s.heading}</strong></a><br/>${x.s.summary}</div>`).join('')
+    : 'No strong local match found yet. (RAG mode planned.)';
+});
+</script>
+</body>
+</html>
