@@ -10,10 +10,10 @@ Turn an academic **PDF** into an interactive website with:
 Academic PDFs are hard to navigate and verify quickly. This project converts a static paper into a structured, web-first representation so claims and citations are easier to inspect.
 
 ## Current status
-MVP scaffold (v0):
-- ✅ PDF ingestion
-- ✅ canonical JSON generation
-- ✅ HTML rendering with interactive UI
+Iteration v1 (interactive reading UX):
+- ✅ PDF ingestion + canonical JSON generation
+- ✅ section-aware interactive UI (search, citation filtering, source expand/collapse)
+- ✅ local ranked "ask this paper" retrieval panel
 - ✅ optional LLM enrichment via direct API calls
 
 ## Architecture
@@ -51,11 +51,13 @@ Environment variables:
 - `P2I_LLM_BASE_URL` (default: `https://api.openai.com/v1`)
 - `P2I_LLM_MODEL` (default: `gpt-4.1-mini`)
 
-## Roadmap
-- Better citation parser + DOI resolver
-- figure/table extraction
-- robust claim-to-evidence grounding
+## Roadmap (toward production grade)
+- Better citation parser + DOI resolver + external metadata hydration
+- figure/table extraction and semantic cross-linking to claims
+- robust claim-to-evidence grounding with confidence/trace metadata
 - multi-paper citation graph mode
+- server-side search index + incremental rendering for very large corpora
+- observability, accessibility audits, and hardened security defaults (CSP, sanitization, SLOs)
 
 ## License
 MIT

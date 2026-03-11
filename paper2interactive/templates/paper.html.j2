@@ -5,96 +5,472 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ paper.title }}</title>
   <style>
-    :root { --bg:#0b1020; --card:#121a33; --text:#e8ecff; --muted:#9fb0e5; --accent:#7ab7ff; }
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
-    .layout{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
-    nav{padding:20px;border-right:1px solid #233153;background:#0d1530;position:sticky;top:0;height:100vh;overflow:auto}
-    main{padding:28px;max-width:1000px}
-    h1{margin-top:0;font-size:1.7rem}
-    h2{margin-top:2rem;border-bottom:1px solid #26365f;padding-bottom:8px}
-    .abstract,.card{background:var(--card);border:1px solid #25345a;border-radius:14px;padding:16px;margin:14px 0}
-    .muted{color:var(--muted)}
-    a{color:var(--accent);text-decoration:none}
-    li{margin:8px 0}
-    .ask{position:fixed;right:18px;bottom:18px;background:#111a35;border:1px solid #2b3d66;border-radius:12px;padding:12px;max-width:360px;width:calc(100% - 36px)}
-    .ask input{width:100%;padding:10px;border-radius:8px;border:1px solid #33456e;background:#0a1228;color:#fff}
-    .ask .out{margin-top:10px;font-size:.92rem;color:#c8d4ff;max-height:200px;overflow:auto}
-    code{background:#101c3b;padding:2px 6px;border-radius:6px}
+    :root {
+      --bg: #091124;
+      --surface: #0f1a36;
+      --surface-2: #132247;
+      --line: #273b71;
+      --text: #ebf1ff;
+      --muted: #9eb0da;
+      --accent: #7db7ff;
+      --accent-2: #5de4c7;
+      --warn: #ffbf69;
+      --danger: #ff7a90;
+      --radius: 14px;
+      --sidebar-w: 320px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    a { color: var(--accent); text-decoration: none; }
+    .app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: linear-gradient(180deg, #0e1833 0%, #0b1530 100%);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 16px;
+    }
+
+    .brand { font-size: 0.85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 12px; }
+    .title { font-size: 1rem; line-height: 1.4; margin: 0 0 10px; }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .badge {
+      border: 1px solid var(--line);
+      background: #102041;
+      color: var(--muted);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      padding: 4px 8px;
+    }
+
+    .search-wrap { margin-bottom: 14px; }
+    .search {
+      width: 100%;
+      border: 1px solid #355089;
+      background: #0a1228;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(125 183 255 / 20%); }
+
+    .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: #12264f;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: #173162; }
+
+    .section-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .section-link {
+      display: block;
+      padding: 10px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--text);
+      background: #101f42;
+    }
+    .section-link:hover { border-color: #33508b; }
+    .section-link.active { border-color: var(--accent); background: #16315f; }
+    .section-link .meta { color: var(--muted); font-size: 0.76rem; margin-top: 4px; }
+
+    .ref-panel { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .ref-list { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow: auto; display: grid; gap: 8px; }
+    .ref-item {
+      border: 1px solid var(--line);
+      background: #0f1e40;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: .82rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .ref-item.active { border-color: var(--accent-2); color: var(--text); }
+
+    .content { padding: 18px; }
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: -18px -18px 18px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgb(9 17 36 / 92%);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .top h1 { margin: 0; font-size: 1.28rem; line-height: 1.3; }
+    .muted { color: var(--muted); }
+
+    .abstract {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #101e41 0%, #0e1a38 100%);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-card {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      scroll-margin-top: 92px;
+    }
+    .section-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .section-head h2 { margin: 0; font-size: 1.06rem; }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--line);
+      background: #142b57;
+      color: #bbcdf6;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: .74rem;
+    }
+    .summary { line-height: 1.58; margin: 10px 0 12px; }
+    .points { margin: 0; padding-left: 20px; }
+    .points li { margin: 7px 0; }
+
+    .source-wrap {
+      border-top: 1px dashed #345086;
+      margin-top: 12px;
+      padding-top: 10px;
+      display: none;
+    }
+    .source-wrap.open { display: block; }
+    .source-pre {
+      margin: 0;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      color: #d3ddff;
+      background: #0b1430;
+      border: 1px solid #2f4b84;
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 280px;
+      overflow: auto;
+    }
+
+    .ask-box {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: min(420px, calc(100vw - 32px));
+      border: 1px solid var(--line);
+      background: #0f1b3d;
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: 0 12px 28px rgb(0 0 0 / 30%);
+    }
+    .ask-box h3 { margin: 0 0 8px; font-size: 0.92rem; }
+    .ask-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .ask-input {
+      border: 1px solid #355089;
+      background: #0a1228;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      outline: none;
+    }
+    .ask-out { margin-top: 10px; max-height: 230px; overflow: auto; font-size: .87rem; color: #d7e3ff; }
+    .ask-hit { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #2a3f71; }
+
+    mark { background: #ffdb70; color: #121212; border-radius: 3px; padding: 0 2px; }
+
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .ask-box { position: static; margin-top: 12px; width: 100%; }
+    }
   </style>
 </head>
 <body>
-<div class="layout">
-  <nav>
-    <h3>Sections</h3>
-    <ol>
+<div class="app">
+  <aside class="sidebar" aria-label="Paper navigation">
+    <div class="brand">paper2interactive · v1</div>
+    <h2 class="title">{{ paper.title }}</h2>
+    <div class="stats">
+      <span class="badge">{{ paper.sections | length }} sections</span>
+      <span class="badge">{{ paper.references | length }} references</span>
+    </div>
+
+    <div class="search-wrap">
+      <input id="global-search" class="search" type="search" placeholder="Search sections, claims, methods… ( / )" />
+    </div>
+
+    <div class="toolbar">
+      <button id="expand-all" class="btn" type="button">Expand sources</button>
+      <button id="collapse-all" class="btn" type="button">Collapse sources</button>
+    </div>
+
+    <ul id="section-list" class="section-list">
       {% for s in paper.sections %}
-      <li><a href="#{{ s.id }}">{{ s.heading }}</a></li>
+      <li>
+        <a class="section-link" data-sec-link="{{ s.id }}" href="#{{ s.id }}">
+          <div>{{ s.heading }}</div>
+          <div class="meta">{{ (s.summary or "")[:90] }}{% if (s.summary or "")|length > 90 %}…{% endif %}</div>
+        </a>
+      </li>
       {% endfor %}
-    </ol>
-    <h3>References</h3>
-    <ol>
-      {% for r in paper.references %}
-      <li class="muted">{{ r }}</li>
-      {% endfor %}
-      {% if not paper.references %}
-      <li class="muted">No references parsed yet.</li>
-      {% endif %}
-    </ol>
-  </nav>
-  <main>
-    <h1>{{ paper.title }}</h1>
+    </ul>
 
-    <section class="abstract">
-      <h3>Abstract</h3>
-      <p class="muted">{{ paper.abstract or "Abstract not detected." }}</p>
-    </section>
-
-    {% for s in paper.sections %}
-    <section id="{{ s.id }}" class="card">
-      <h2>{{ s.heading }}</h2>
-      <p><strong>Summary:</strong> {{ s.summary }}</p>
-      {% if s.key_points %}
-      <ul>
-        {% for kp in s.key_points %}
-        <li>{{ kp }}</li>
+    <div class="ref-panel">
+      <div class="muted" style="margin-bottom:8px">Filter by citation</div>
+      <ul id="ref-list" class="ref-list">
+        {% for r in paper.references %}
+        <li class="ref-item" data-ref-index="{{ loop.index }}">[{{ loop.index }}] {{ r }}</li>
         {% endfor %}
+        {% if not paper.references %}
+        <li class="muted">No references parsed yet.</li>
+        {% endif %}
       </ul>
-      {% endif %}
-      <details>
-        <summary>Show source text excerpt</summary>
-        <pre style="white-space:pre-wrap;line-height:1.4">{{ s.body }}</pre>
-      </details>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="top">
+      <div>
+        <h1>{{ paper.title }}</h1>
+        <div id="filter-status" class="muted">Showing all sections</div>
+      </div>
+      <div class="muted">Built for fast reading, grounding, and QA</div>
+    </header>
+
+    <section class="abstract" aria-labelledby="abstract-heading">
+      <h3 id="abstract-heading" style="margin:0 0 8px">Abstract</h3>
+      <p class="muted" style="margin:0">{{ paper.abstract or "Abstract not detected." }}</p>
     </section>
-    {% endfor %}
+
+    <div id="sections-root">
+      {% for s in paper.sections %}
+      <article id="{{ s.id }}" class="section-card" data-sec-id="{{ s.id }}" data-sec-text="{{ ((s.heading ~ ' ' ~ s.summary ~ ' ' ~ s.body) | replace('\n', ' ')) | e }}" data-sec-citations="{{ s.citations | default([], true) | join(',') }}">
+        <div class="section-head">
+          <h2>{{ s.heading }}</h2>
+          <div class="pill-row">
+            <span class="pill">{{ s.body | length }} chars</span>
+            {% if s.citations %}
+              {% for c in s.citations %}
+              <button class="pill ref-jump" type="button" data-ref-jump="{{ c }}">[{{ c }}]</button>
+              {% endfor %}
+            {% else %}
+              <span class="pill">No parsed citations</span>
+            {% endif %}
+            <button type="button" class="pill source-toggle" data-source-toggle="{{ s.id }}">Toggle source</button>
+          </div>
+        </div>
+
+        <p class="summary" data-summary="{{ s.id }}">{{ s.summary }}</p>
+
+        {% if s.key_points %}
+        <ul class="points">
+          {% for kp in s.key_points %}
+          <li>{{ kp }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+
+        <div id="source-{{ s.id }}" class="source-wrap" aria-hidden="true">
+          <pre class="source-pre">{{ s.body }}</pre>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="ask-box" aria-label="Ask this paper">
+      <h3>Ask this paper (local ranked retrieval)</h3>
+      <div class="ask-row">
+        <input id="ask-input" class="ask-input" placeholder="Try: What is the main contribution?" />
+        <button id="ask-run" class="btn" type="button">Ask</button>
+      </div>
+      <div id="ask-out" class="ask-out muted">No query yet.</div>
+    </div>
   </main>
 </div>
 
-<div class="ask">
-  <div class="muted" style="margin-bottom:8px">Ask this paper (local keyword mode in MVP)</div>
-  <input id="q" placeholder="e.g. What is the main contribution?" />
-  <div id="out" class="out"></div>
-</div>
-
 <script>
-const sections = {{ paper.sections | tojson }};
-const q = document.getElementById('q');
-const out = document.getElementById('out');
-q.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter') return;
-  const query = q.value.trim().toLowerCase();
-  if (!query) return;
-  const scored = sections.map(s => {
-    const hay = `${s.heading} ${s.summary} ${s.body}`.toLowerCase();
-    let score = 0;
-    query.split(/\s+/).forEach(tok => { if (hay.includes(tok)) score += 1; });
-    return { s, score };
-  }).sort((a,b) => b.score - a.score);
-  const top = scored.slice(0,3).filter(x => x.score > 0);
-  out.innerHTML = top.length
-    ? top.map(x => `<div style="margin-bottom:8px"><a href="#${x.s.id}"><strong>${x.s.heading}</strong></a><br/>${x.s.summary}</div>`).join('')
-    : 'No strong local match found yet. (RAG mode planned.)';
-});
+  const sections = {{ paper.sections | tojson }};
+  const sectionCards = Array.from(document.querySelectorAll('[data-sec-id]'));
+  const sectionLinks = Array.from(document.querySelectorAll('[data-sec-link]'));
+  const filterStatus = document.getElementById('filter-status');
+  const searchInput = document.getElementById('global-search');
+  const refItems = Array.from(document.querySelectorAll('[data-ref-index]'));
+
+  let activeRefFilter = null;
+  let activeQuery = '';
+
+  const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  function highlightText(node, query) {
+    const text = node.textContent || '';
+    if (!query) {
+      node.innerHTML = text;
+      return;
+    }
+    const terms = query.split(/\s+/).filter(Boolean).map(escapeRegExp);
+    if (!terms.length) {
+      node.innerHTML = text;
+      return;
+    }
+    const re = new RegExp(`(${terms.join('|')})`, 'ig');
+    node.innerHTML = text.replace(re, '<mark>$1</mark>');
+  }
+
+  function scoreSection(sec, query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return 0;
+    const hay = `${sec.heading} ${sec.summary} ${sec.body}`.toLowerCase();
+    return q.split(/\s+/).reduce((acc, tok) => acc + (hay.includes(tok) ? 1 : 0), 0);
+  }
+
+  function cardCitations(card) {
+    const raw = card.dataset.secCitations || '';
+    return raw.split(',').map(x => Number(x.trim())).filter(Boolean);
+  }
+
+  function applyFilters() {
+    let shown = 0;
+    for (const card of sectionCards) {
+      const id = card.dataset.secId;
+      const sec = sections.find(s => s.id === id);
+      if (!sec) continue;
+
+      const score = scoreSection(sec, activeQuery);
+      const matchQuery = !activeQuery || score > 0;
+      const cites = cardCitations(card);
+      const matchRef = !activeRefFilter || cites.includes(activeRefFilter);
+      const show = matchQuery && matchRef;
+      card.style.display = show ? '' : 'none';
+      if (show) shown += 1;
+
+      const summary = card.querySelector(`[data-summary="${id}"]`);
+      if (summary) highlightText(summary, activeQuery);
+
+      const link = sectionLinks.find(x => x.dataset.secLink === id);
+      if (link) link.style.display = show ? '' : 'none';
+    }
+
+    const parts = [];
+    parts.push(activeQuery ? `query: "${activeQuery}"` : 'all text');
+    if (activeRefFilter) parts.push(`citation: [${activeRefFilter}]`);
+    filterStatus.textContent = `Showing ${shown}/${sectionCards.length} sections · ${parts.join(' · ')}`;
+  }
+
+  searchInput.addEventListener('input', () => {
+    activeQuery = searchInput.value.trim();
+    applyFilters();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+    }
+    if (e.key === 'Escape') {
+      activeQuery = '';
+      searchInput.value = '';
+      applyFilters();
+    }
+  });
+
+  for (const item of refItems) {
+    item.addEventListener('click', () => {
+      const idx = Number(item.dataset.refIndex);
+      activeRefFilter = activeRefFilter === idx ? null : idx;
+      refItems.forEach(x => x.classList.toggle('active', Number(x.dataset.refIndex) === activeRefFilter));
+      applyFilters();
+    });
+  }
+
+  for (const btn of document.querySelectorAll('[data-ref-jump]')) {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.refJump);
+      const target = refItems.find(x => Number(x.dataset.refIndex) === idx);
+      if (target) {
+        target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        target.click();
+      }
+    });
+  }
+
+  for (const btn of document.querySelectorAll('[data-source-toggle]')) {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.sourceToggle;
+      const wrap = document.getElementById(`source-${id}`);
+      if (!wrap) return;
+      wrap.classList.toggle('open');
+      wrap.setAttribute('aria-hidden', wrap.classList.contains('open') ? 'false' : 'true');
+    });
+  }
+
+  document.getElementById('expand-all').addEventListener('click', () => {
+    for (const w of document.querySelectorAll('.source-wrap')) {
+      w.classList.add('open');
+      w.setAttribute('aria-hidden', 'false');
+    }
+  });
+
+  document.getElementById('collapse-all').addEventListener('click', () => {
+    for (const w of document.querySelectorAll('.source-wrap')) {
+      w.classList.remove('open');
+      w.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const id = e.target.getAttribute('id');
+      sectionLinks.forEach(link => link.classList.toggle('active', link.dataset.secLink === id));
+    }
+  }, { rootMargin: '-40% 0px -45% 0px', threshold: [0.01, 0.4, 0.7] });
+  sectionCards.forEach(card => observer.observe(card));
+
+  const askInput = document.getElementById('ask-input');
+  const askRun = document.getElementById('ask-run');
+  const askOut = document.getElementById('ask-out');
+
+  function runAsk() {
+    const query = askInput.value.trim();
+    if (!query) {
+      askOut.textContent = 'Type a question first.';
+      return;
+    }
+
+    const ranked = sections
+      .map(s => ({ section: s, score: scoreSection(s, query) }))
+      .sort((a, b) => b.score - a.score)
+      .filter(x => x.score > 0)
+      .slice(0, 5);
+
+    if (!ranked.length) {
+      askOut.textContent = 'No strong local match found. Try narrower terms or run with --use-llm for stronger summaries.';
+      return;
+    }
+
+    askOut.innerHTML = ranked.map(x => {
+      return `<div class="ask-hit"><a href="#${x.section.id}"><strong>${x.section.heading}</strong></a><div>${x.section.summary}</div></div>`;
+    }).join('');
+  }
+
+  askRun.addEventListener('click', runAsk);
+  askInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') runAsk(); });
+
+  applyFilters();
 </script>
 </body>
 </html>
